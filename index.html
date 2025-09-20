@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -38,12 +38,19 @@
          .btn-secondary:hover {
             background-color: #4b5563;
         }
+        .btn-danger {
+             background-color: #dc2626;
+             transition: all 0.2s ease-in-out;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
         .correct {
             background-color: #38a169 !important; /* Green */
             border-color: #2f855a !important;
         }
         .incorrect {
-            background-color: #e53e3e !important; /* Red */
+            backgroundColor: #e53e3e !important; /* Red */
             border-color: #c53030 !important;
         }
         .hide {
@@ -88,17 +95,17 @@
         <!-- Game Screen -->
         <div id="game-screen" class="hide">
             <div id="hud" class="flex justify-between items-center mb-4">
-                <div id="progress-text" class="text-lg font-semibold">Pertanyaan 1 / 10</div>
+                <div id="progress-text" class="text-lg font-semibold">Pertanyaan 1 / 56</div>
                 <div id="score-container" class="text-lg font-semibold">
                     <span>Skor: </span><span id="score">0</span>
                 </div>
             </div>
             <div id="progress-bar-full" class="w-full bg-gray-700 rounded-full h-4 mb-6">
-                <div id="progress-bar" class="bg-indigo-600 h-4 rounded-full" style="width: 10%;"></div>
+                <div id="progress-bar" class="bg-indigo-600 h-4 rounded-full" style="width: 0;"></div>
             </div>
             
             <div class="card p-8 rounded-2xl shadow-lg">
-                <h2 id="question" class="text-2xl md:text-3xl font-bold mb-8 text-center">Ini adalah pertanyaan...</h2>
+                <h2 id="question" class="text-2xl md:text-3xl font-bold mb-8 text-center" dir="rtl">Ini adalah pertanyaan...</h2>
                 <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Jawaban akan di-generate oleh JavaScript -->
                 </div>
@@ -122,6 +129,7 @@
                 <!-- Skor akan ditampilkan di sini -->
             </ul>
             <button id="back-to-menu-btn" class="btn-secondary w-full font-bold py-3 px-6 rounded-lg text-xl">Kembali ke Menu</button>
+            <button id="reset-score-btn" class="btn-danger w-full font-bold py-3 px-6 rounded-lg text-xl mt-4">Reset Skor</button>
         </div>
 
     </div>
@@ -137,6 +145,7 @@
         const highscoreBtn = document.getElementById('highscore-btn');
         const saveScoreBtn = document.getElementById('save-score-btn');
         const backToMenuBtn = document.getElementById('back-to-menu-btn');
+        const resetScoreBtn = document.getElementById('reset-score-btn');
 
         const questionEl = document.getElementById('question');
         const answersContainer = document.getElementById('answers-container');
@@ -150,48 +159,77 @@
         const highScoresList = document.getElementById('high-scores-list');
 
         // --- Questions ---
-        // 10 Kelompok pertanyaan
+        // 56 Questions, 7 groups of 8
         const questions = [
-            { // Kelompok 1: Isim Fa'il (Konteks Game)
-                question: "Seseorang yang pro main game dan jadi 'pemain' handal disebut... (dari kata لعب)",
-                answers: [ { text: "لَاعِبٌ (laa'ibun)", correct: true, type: "Isim Fa'il" }, { text: "مَلْعُوْبٌ (mal'uubun)", correct: false }, { text: "مَلْعَبٌ (mal'abun)", correct: false }, { text: "مِلْعَبٌ (mil'abun)", correct: false } ]
-            },
-            { // Kelompok 2: Isim Maf'ul (Konteks Medsos)
-                question: "Caption IG yang 'ditulis' dengan aesthetic, statusnya adalah... (dari kata كتب)",
-                answers: [ { text: "كَاتِبٌ (kaatibun)", correct: false }, { text: "مَكْتُوْبٌ (maktuubun)", correct: true, type: "Isim Maf'ul" }, { text: "مَكْتَبٌ (maktabun)", correct: false }, { text: "مِكْتَابٌ (miktabun)", correct: false } ]
-            },
-            { // Kelompok 3: Isim Makan (Konteks Nongkrong)
-                question: "Cafe atau 'tempat makan' favorit buat nongki disebut... (dari kata طعم)",
-                answers: [ { text: "مَطْعُوْمٌ (math'uumun)", correct: false }, { text: "طَاعِمٌ (thaa'imun)", correct: false }, { text: "مَطْعَمٌ (math'amun)", correct: true, type: "Isim Makan" }, { text: "مِطْعَمٌ (mith'amun)", correct: false } ]
-            },
-            { // Kelompok 4: Isim Alat (Konteks Teknologi)
-                question: "Password HP itu ibarat 'kunci' digital. Apa bahasa Arab untuk kunci? (dari kata فتح)",
-                answers: [ { text: "مِفْتَاحٌ (miftaahun)", correct: true, type: "Isim Alat" }, { text: "فَاتِحٌ (faatihun)", correct: false }, { text: "مَفْتُوْحٌ (maftuuhun)", correct: false }, { text: "مَفْتَحٌ (maftahun)", correct: false } ]
-            },
-            { // Kelompok 5: Isim Zaman (Konteks Alam)
-                question: "Istilah untuk menunjukkan 'waktu terbit' fajar adalah...",
-                answers: [ { text: "مَطْلُوْعٌ (mathluu'un)", correct: false }, { text: "طَالِعٌ (thaali'un)", correct: false }, { text: "مِطْلَعٌ (mithla'un)", correct: false }, { text: "مَطْلَعٌ (mathla'un)", correct: true, type: "Isim Zaman" } ]
-            },
-            { // Kelompok 6: Isim Fa'il (Konteks Sosial)
-                question: "Netizen yang suka jadi 'hakim' dadakan di kolom komen disebut... (dari kata حكم)",
-                answers: [ { text: "حَاكِمٌ (haakimun)", correct: true, type: "Isim Fa'il" }, { text: "مَحْكُوْمٌ (mahkuumun)", correct: false }, { text: "مَحْكَمَةٌ (mahlamatun)", correct: false }, { text: "حِكْمَةٌ (hikmatun)", correct: false } ]
-            },
-             { // Kelompok 7: Isim Maf'ul (Konteks Kuliner)
-                question: "Boba yang 'diminum' itu statusnya adalah...",
-                answers: [ { text: "شَارِبٌ (syaaribun)", correct: false }, { text: "مَشْرَبٌ (masyrabun)", correct: false }, { text: "مَشْرُوْبٌ (masyruubun)", correct: true, type: "Isim Maf'ul" }, { text: "شُرْبٌ (syurbun)", correct: false } ]
-            },
-            { // Kelompok 8: Isim Alat (Konteks Kebersihan)
-                question: "Untuk membersihkan kamar aesthetic, kita butuh 'sapu'. Apa bahasa Arabnya?",
-                answers: [ { text: "كَاسِحٌ (kaasihun)", correct: false }, { text: "مِكْنَسَةٌ (miknasatun)", correct: true, type: "Isim Alat" }, { text: "مَكْسُوْحٌ (maksuuhun)", correct: false }, { text: "كَنِيْسٌ (kaniisun)", correct: false } ]
-            },
-            { // Kelompok 9: Isim Makan (Analisis Konteks)
-                question: "Kata 'مَجْلِسٌ' bisa berarti 'tempat duduk'. Jika konteksnya adalah ruangan, ia termasuk?",
-                answers: [ { text: "Isim Zaman", correct: false }, { text: "Isim Fa'il", correct: false }, { text: "Isim Makan", correct: true, type: "Isim Makan" }, { text: "Isim Maf'ul", correct: false } ]
-            },
-             { // Kelompok 10: Definisi Dasar
-                question: "Ilmu Shorof adalah ilmu yang mempelajari tentang...",
-                answers: [ { text: "Tata Kalimat", correct: false }, { text: "Perubahan Bentuk Kata", correct: true, type: "Definisi" }, { text: "Hukum Bacaan", correct: false }, { text: "Sejarah Bahasa", correct: false } ]
-            }
+            // Kelompok 1: Basic Recognition
+            { question: "Seseorang yang pro main game dan jadi 'pemain' handal disebut... (dari لعب)", answers: [ { text: "لَاعِبٌ", correct: true, type: "Isim Fa'il" }, { text: "مَلْعُوْبٌ", correct: false }, { text: "مَلْعَبٌ", correct: false }, { text: "مِلْعَبٌ", correct: false } ]},
+            { question: "Caption IG yang 'ditulis' dengan aesthetic, statusnya adalah... (dari كتب)", answers: [ { text: "كَاتِبٌ", correct: false }, { text: "مَكْتُوْبٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَكْتَبٌ", correct: false }, { text: "مِكْتَابٌ", correct: false } ]},
+            { question: "Cafe atau 'tempat makan' favorit buat nongki disebut... (dari طعم)", answers: [ { text: "مَطْعُوْمٌ", correct: false }, { text: "طَاعِمٌ", correct: false }, { text: "مَطْعَمٌ", correct: true, type: "Isim Makan" }, { text: "مِطْعَمٌ", correct: false } ]},
+            { question: "Password HP itu ibarat 'kunci' digital. Apa bahasa Arab untuk kunci? (dari فتح)", answers: [ { text: "مِفْتَاحٌ", correct: true, type: "Isim Alat" }, { text: "فَاتِحٌ", correct: false }, { text: "مَفْتُوْحٌ", correct: false }, { text: "مَفْتَحٌ", correct: false } ]},
+            { question: "Istilah untuk menunjukkan 'waktu terbit' fajar adalah... (dari طلع)", answers: [ { text: "مَطْلُوْعٌ", correct: false }, { text: "طَالِعٌ", correct: false }, { text: "مَطْلَعٌ", correct: true, type: "Isim Zaman" }, { text: "مِطْلَعٌ", correct: false } ]},
+            { question: "Netizen yang suka jadi 'hakim' dadakan di kolom komen disebut... (dari حكم)", answers: [ { text: "حَاكِمٌ", correct: true, type: "Isim Fa'il" }, { text: "مَحْكُوْمٌ", correct: false }, { text: "مَحْكَمَةٌ", correct: false }, { text: "حِكْمَةٌ", correct: false } ]},
+            { question: "Boba yang 'diminum' itu statusnya adalah... (dari شرب)", answers: [ { text: "شَارِبٌ", correct: false }, { text: "مَشْرَبٌ", correct: false }, { text: "مَشْرُوْبٌ", correct: true, type: "Isim Maf'ul" }, { text: "شُرْبٌ", correct: false } ]},
+            { question: "Untuk membersihkan kamar aesthetic, kita butuh 'sapu'. Apa bahasa Arabnya? (dari كنس)", answers: [ { text: "كَانِسٌ", correct: false }, { text: "مِكْنَسَةٌ", correct: true, type: "Isim Alat" }, { text: "مَكْنُوْسٌ", correct: false }, { text: "كَنِيْسٌ", correct: false } ]},
+
+            // Kelompok 2: Deeper Context
+            { question: "'Tempat untuk bersujud' yang kita kenal sebagai masjid berasal dari kata... (سجد)", answers: [ { text: "مَسْجِدٌ", correct: true, type: "Isim Makan" }, { text: "سَاجِدٌ", correct: false }, { text: "مَسْجُوْدٌ", correct: false }, { text: "سَجْدَةٌ", correct: false } ]},
+            { question: "Sesuatu atau seseorang yang 'dibunuh' disebut... (dari قتل)", answers: [ { text: "قَاتِلٌ", correct: false }, { text: "مَقْتُوْلٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَقْتَلٌ", correct: false }, { text: "قِتَالٌ", correct: false } ]},
+            { question: "Seorang 'pembaca' Al-Qur'an dengan merdu disebut... (dari قرأ)", answers: [ { text: "قَارِئٌ", correct: true, type: "Isim Fa'il" }, { text: "مَقْرُوْءٌ", correct: false }, { text: "مِقْرَأٌ", correct: false }, { text: "قِرَاءَةٌ", correct: false } ]},
+            { question: "'Timbangan' digital untuk mengukur berat badan adalah... (dari وزن)", answers: [ { text: "مِيْزَانٌ", correct: true, type: "Isim Alat" }, { text: "وَازِنٌ", correct: false }, { text: "مَوْزُوْنٌ", correct: false }, { text: "وَزْنٌ", correct: false } ]},
+            { question: "'Waktu yang dijanjikan' untuk meeting online disebut... (dari وعد)", answers: [ { text: "وَاعِدٌ", correct: false }, { text: "مَوْعُوْدٌ", correct: false }, { text: "مَوْعِدٌ", correct: true, type: "Isim Zaman" }, { text: "وَعْدٌ", correct: false } ]},
+            { question: "Poster pengumuman yang 'disebar' di mading adalah... (dari نشر)", answers: [ { text: "نَاشِرٌ", correct: false }, { text: "مَنْشُوْرٌ", correct: true, type: "Isim Maf'ul" }, { text: "مِنْشَارٌ", correct: false }, { text: "مَنْشَرٌ", correct: false } ]},
+            { question: "Seorang chef atau 'juru masak' profesional disebut... (dari طبخ)", answers: [ { text: "طَابِخٌ", correct: true, type: "Isim Fa'il" }, { text: "مَطْبُوْخٌ", correct: false }, { text: "مَطْبَخٌ", correct: false }, { text: "طَبْخٌ", correct: false } ]},
+            { question: "Ruang tamu adalah 'tempat duduk' untuk menerima tamu. Istilahnya... (dari جلس)", answers: [ { text: "جَالِسٌ", correct: false }, { text: "مَجْلُوْسٌ", correct: false }, { text: "مَجْلِسٌ", correct: true, type: "Isim Makan" }, { text: "جَلْسَةٌ", correct: false } ]},
+
+            // Kelompok 3: Everyday Objects
+            { question: "Lift di mall adalah 'alat untuk naik' ke lantai atas, disebut... (dari صعد)", answers: [ { text: "مِصْعَدٌ", correct: true, type: "Isim Alat" }, { text: "صَاعِدٌ", correct: false }, { text: "مَصْعُوْدٌ", correct: false }, { text: "صُعُوْدٌ", correct: false } ]},
+            { question: "'Dapur' adalah tempat untuk memasak. Bahasa Arabnya... (dari طبخ)", answers: [ { text: "طَابِخٌ", correct: false }, { text: "مَطْبَخٌ", correct: true, type: "Isim Makan" }, { text: "مَطْبُوْخٌ", correct: false }, { text: "مِطْبَخٌ", correct: false } ]},
+            { question: "Pakaian yang sudah 'dicuci' dan bersih disebut... (dari غسل)", answers: [ { text: "غَاسِلٌ", correct: false }, { text: "مَغْسُوْلٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَغْسِلٌ", correct: false }, { text: "مِغْسَلَةٌ", correct: false } ]},
+            { question: "Seniman yang 'melukis' pemandangan disebut... (dari رسم)", answers: [ { text: "رَاسِمٌ", correct: true, type: "Isim Fa'il" }, { text: "مَرْسُوْمٌ", correct: false }, { text: "مَرْسَمٌ", correct: false }, { text: "رَسْمٌ", correct: false } ]},
+            { question: "Untuk melihat bintang, kita butuh 'teropong' atau... (dari نظر)", answers: [ { text: "نَاظِرٌ", correct: false }, { text: "مَنْظُوْرٌ", correct: false }, { text: "مَنْظَرٌ", correct: false }, { text: "مِنْظَارٌ", correct: true, type: "Isim Alat" } ]},
+            { question: "Podcast adalah konten audio yang 'didengar'. Statusnya adalah... (dari سمع)", answers: [ { text: "سَامِعٌ", correct: false }, { text: "مَسْمُوْعٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَسْمَعٌ", correct: false }, { text: "مِسْمَعٌ", correct: false } ]},
+            { question: "Gerbang utama sekolah adalah 'tempat masuk' bagi siswa. Istilahnya... (dari دخل)", answers: [ { text: "دَاخِلٌ", correct: false }, { text: "مَدْخُوْلٌ", correct: false }, { text: "مَدْخَلٌ", correct: true, type: "Isim Makan" }, { text: "دُخُوْلٌ", correct: false } ]},
+            { question: "Orang yang sedang 'duduk' di kursi disebut... (dari جلس)", answers: [ { text: "جَالِسٌ", correct: true, type: "Isim Fa'il" }, { text: "مَجْلِسٌ", correct: false }, { text: "مَجْلُوْسٌ", correct: false }, { text: "جَلْسَةٌ", correct: false } ]},
+
+            // Kelompok 4: Concepts & Actions
+            { question: "Sesuatu yang sudah umum dan 'diketahui' semua orang disebut... (dari علم)", answers: [ { text: "عَالِمٌ", correct: false }, { text: "مَعْلُوْمٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَعْلَمٌ", correct: false }, { text: "عِلْمٌ", correct: false } ]},
+            { question: "Sahabat yang baik adalah seorang 'penolong' sejati. Ia adalah... (dari نصر)", answers: [ { text: "نَاصِرٌ", correct: true, type: "Isim Fa'il" }, { text: "مَنْصُوْرٌ", correct: false }, { text: "مَنْصَرٌ", correct: false }, { text: "نَصْرٌ", correct: false } ]},
+            { question: "Ulang tahun adalah perayaan 'waktu kelahiran' seseorang. Disebut juga... (dari ولد)", answers: [ { text: "وَالِدٌ", correct: false }, { text: "مَوْلُوْدٌ", correct: false }, { text: "مَوْلِدٌ", correct: true, type: "Isim Zaman" }, { text: "وِلَادَةٌ", correct: false } ]},
+            { question: "Objek yang 'dipukul' dalam permainan baseball adalah bola. Status bola itu... (dari ضرب)", answers: [ { text: "ضَارِبٌ", correct: false }, { text: "مَضْرُوْبٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَضْرِبٌ", correct: false }, { text: "مِضْرَبٌ", correct: false } ]},
+            { question: "Seorang 'pembunuh' dalam cerita misteri adalah... (dari قتل)", answers: [ { text: "قَاتِلٌ", correct: true, type: "Isim Fa'il" }, { text: "مَقْتُوْلٌ", correct: false }, { text: "مَقْتَلٌ", correct: false }, { text: "قَتْلٌ", correct: false } ]},
+            { question: "Kampung halaman adalah 'tempat kembali' yang dirindukan. Istilahnya... (dari رجع)", answers: [ { text: "رَاجِعٌ", correct: false }, { text: "مَرْجُوْعٌ", correct: false }, { text: "مَرْجِعٌ", correct: true, type: "Isim Makan" }, { text: "رُجُوْعٌ", correct: false } ]},
+            { question: "Lukisan yang 'digambar' oleh seniman itu sangat indah. Status lukisan itu... (dari رسم)", answers: [ { text: "رَاسِمٌ", correct: false }, { text: "مَرْسُوْمٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَرْسَمٌ", correct: false }, { text: "رَسْمٌ", correct: false } ]},
+            { question: "Audiens konser adalah para 'pendengar' musik. Mereka disebut... (dari سمع)", answers: [ { text: "سَامِعٌ", correct: true, type: "Isim Fa'il" }, { text: "مَسْمُوْعٌ", correct: false }, { text: "مَسْمَعٌ", correct: false }, { text: "سَمْعٌ", correct: false } ]},
+            
+            // Kelompok 5: More Tools & Places
+            { question: "Tukang kayu menggunakan 'gergaji' untuk memotong kayu. Gergaji adalah... (dari نشر)", answers: [ { text: "مِنْشَارٌ", correct: true, type: "Isim Alat" }, { text: "نَاشِرٌ", correct: false }, { text: "مَنْشُوْرٌ", correct: false }, { text: "نَشْرٌ", correct: false } ]},
+            { question: "'Percetakan' adalah tempat buku-buku dibuat. Disebut juga... (dari طبع)", answers: [ { text: "طَابِعٌ", correct: false }, { text: "مَطْبَعَةٌ", correct: true, type: "Isim Makan" }, { text: "مَطْبُوْعٌ", correct: false }, { text: "طَبْعٌ", correct: false } ]},
+            { question: "Untuk membuat garis lurus, kita butuh 'penggaris' atau... (dari سطر)", answers: [ { text: "سَاطِرٌ", correct: false }, { text: "مَسْطُوْرٌ", correct: false }, { text: "مِسْطَرَةٌ", correct: true, type: "Isim Alat" }, { text: "سَطْرٌ", correct: false } ]},
+            { question: "Seorang seniman bekerja di 'studio' atau 'tempat menggambar'. Disebut... (dari رسم)", answers: [ { text: "رَاسِمٌ", correct: false }, { text: "مَرْسَمٌ", correct: true, type: "Isim Makan" }, { text: "مَرْسُوْمٌ", correct: false }, { text: "رَسْمٌ", correct: false } ]},
+            { question: "Raket badminton adalah 'alat untuk memukul' kok. Disebut juga... (dari ضرب)", answers: [ { text: "مِضْرَبٌ", correct: true, type: "Isim Alat" }, { text: "ضَارِبٌ", correct: false }, { text: "مَضْرُوْبٌ", correct: false }, { text: "مَضْرِبٌ", correct: false } ]},
+            { question: "Wastafel adalah 'tempat untuk mencuci' tangan. Disebut juga... (dari غسل)", answers: [ { text: "غَاسِلٌ", correct: false }, { text: "مَغْسِلٌ", correct: true, type: "Isim Makan" }, { text: "مَغْسُوْلٌ", correct: false }, { text: "غُسْلٌ", correct: false } ]},
+            { question: "Bor listrik adalah 'alat untuk melubangi' dinding. Nama lainnya... (dari ثقب)", answers: [ { text: "مِثْقَبٌ", correct: true, type: "Isim Alat" }, { text: "ثَاقِبٌ", correct: false }, { text: "مَثْقُوْبٌ", correct: false }, { text: "ثَقْبٌ", correct: false } ]},
+            { question: "'Sekolah' adalah tempat menuntut ilmu. Berasal dari kata درس (belajar)...", answers: [ { text: "دَارِسٌ", correct: false }, { text: "مَدْرَسَةٌ", correct: true, type: "Isim Makan" }, { text: "مَدْرُوْسٌ", correct: false }, { text: "دَرْسٌ", correct: false } ]},
+            
+            // Kelompok 6: Abstract & Mixed
+            { question: "Buku adalah karya yang 'dicetak'. Status buku adalah... (dari طبع)", answers: [ { text: "طَابِعٌ", correct: false }, { text: "مَطْبُوْعٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَطْبَعَةٌ", correct: false }, { text: "طَبْعٌ", correct: false } ]},
+            { question: "Orang yang 'bersyukur' atas nikmat disebut... (dari شكر)", answers: [ { text: "شَاكِرٌ", correct: true, type: "Isim Fa'il" }, { text: "مَشْكُوْرٌ", correct: false }, { text: "شُكْرٌ", correct: false }, { text: "شَكُوْرٌ", correct: false } ]},
+            { question: "Garis finis adalah 'tempat akhir' dari perlombaan. Disebut juga... (dari ختم)", answers: [ { text: "خَاتِمٌ", correct: false }, { text: "مَخْتُوْمٌ", correct: false }, { text: "مَخْتَمٌ", correct: true, type: "Isim Zaman/Makan" }, { text: "خِتَامٌ", correct: false } ]},
+            { question: "Materi pelajaran yang sudah 'dipahami' dengan baik disebut... (dari فهم)", answers: [ { text: "فَاهِمٌ", correct: false }, { text: "مَفْهُوْمٌ", correct: true, type: "Isim Maf'ul" }, { text: "مَفْهَمٌ", correct: false }, { text: "فَهْمٌ", correct: false } ]},
+            { question: "Seorang 'penjual' di toko online disebut... (dari باع)", answers: [ { text: "بَائِعٌ", correct: true, type: "Isim Fa'il" }, { text: "مَبِيْعٌ", correct: false }, { text: "مَبَاعٌ", correct: false }, { text: "بَيْعٌ", correct: false } ]},
+            { question: "'Kacamata' adalah alat bantu untuk melihat. Disebut juga... (dari نظر)", answers: [ { text: "نَظَّارَةٌ", correct: true, type: "Isim Alat" }, { text: "نَاظِرٌ", correct: false }, { text: "مَنْظُوْرٌ", correct: false }, { text: "مَنْظَرٌ", correct: false } ]},
+            { question: "Kantor atau perpustakaan adalah 'tempat menulis/buku'. Disebut... (dari كتب)", answers: [ { text: "كَاتِبٌ", correct: false }, { text: "مَكْتَبٌ", correct: true, type: "Isim Makan" }, { text: "مَكْتُوْبٌ", correct: false }, { text: "كِتَابٌ", correct: false } ]},
+            { question: "Sesuatu yang seimbang dan sudah 'ditimbang' dengan pas disebut... (dari وزن)", answers: [ { text: "وَازِنٌ", correct: false }, { text: "مَوْزُوْنٌ", correct: true, type: "Isim Maf'ul" }, { text: "مِيْزَانٌ", correct: false }, { text: "وَزْنٌ", correct: false } ]},
+            
+            // Kelompok 7: Final Challenge
+            { question: "Ilmu yang mempelajari tentang perubahan bentuk kata dalam Bahasa Arab adalah...", answers: [ { text: "Ilmu Nahwu", correct: false }, { text: "Ilmu Shorof", correct: true, type: "Definisi" }, { text: "Ilmu Balaghah", correct: false }, { text: "Ilmu Tajwid", correct: false } ]},
+            { question: "AC atau pendingin ruangan adalah alat untuk mendinginkan. Berasal dari kata برد...", answers: [ { text: "بَارِدٌ", correct: false }, { text: "مُبَرِّدٌ", correct: true, type: "Isim Alat" }, { text: "مَبْرُوْدٌ", correct: false }, { text: "بَرْدٌ", correct: false } ]},
+            { question: "Waktu Maghrib adalah 'waktu terbenam' matahari. Berasal dari kata... (غرب)", answers: [ { text: "غَارِبٌ", correct: false }, { text: "مَغْرِبٌ", correct: true, type: "Isim Zaman" }, { text: "مَغْرُوْبٌ", correct: false }, { text: "غَرْبٌ", correct: false } ]},
+            { question: "Orang yang 'sabar' dalam menghadapi ujian disebut... (dari صبر)", answers: [ { text: "صَابِرٌ", correct: true, type: "Isim Fa'il" }, { text: "مَصْبُوْرٌ", correct: false }, { text: "صَبْرٌ", correct: false }, { text: "صَبُوْرٌ", correct: false } ]},
+            { question: "Nabi Muhammad SAW memiliki gelar 'Mahmud' yang artinya... (dari حمد)", answers: [ { text: "Yang Memuji", correct: false }, { text: "Yang Terpuji", correct: true, type: "Isim Maf'ul" }, { text: "Tempat Memuji", correct: false }, { text: "Pujian", correct: false } ]},
+            { question: "Kita makan menggunakan 'sendok'. Bahasa Arabnya adalah... (dari لعق)", answers: [ { text: "لَاعِقٌ", correct: false }, { text: "مَلْعُوْقٌ", correct: false }, { text: "مِلْعَقَةٌ", correct: true, type: "Isim Alat" }, { text: "لَعْقٌ", correct: false } ]},
+            { question: "Halte adalah 'tempat berhenti' bus. Disebut مَوْقِفٌ, berasal dari kata...", answers: [ { text: "وَقَفَ", correct: true, type: "Asal Kata" }, { text: "قَافَ", correct: false }, { text: "وَقَى", correct: false }, { text: "وَفَقَ", correct: false } ]},
+            { question: "مَقْتُوْلٌ adalah Isim ... dari kata ...", answers: [ { text: "Fa'il dari قتل", correct: false }, { text: "Maf'ul dari قتل", correct: true, type: "Analisis" }, { text: "Makan dari قتل", correct: false }, { text: "Alat dari قتل", correct: false } ]}
         ];
 
         // --- Game State ---
@@ -286,9 +324,9 @@
             endScreen.classList.remove('hide');
             finalScoreText.innerText = score;
 
-            if (score >= 80) {
+            if (score >= 450) {
                 endTitle.innerText = "👑 MANTAP, MASTER! 👑";
-            } else if (score >= 50) {
+            } else if (score >= 280) {
                 endTitle.innerText = "👍 KEREN JUGA! 👍";
             } else {
                 endTitle.innerText = "SEMANGAT, COBA LAGI! 🔥";
@@ -318,11 +356,22 @@
             highscoreScreen.classList.add('hide');
             startScreen.classList.remove('hide');
         });
+        
+        resetScoreBtn.addEventListener('click', () => {
+            localStorage.removeItem(HIGH_SCORES_KEY);
+            showHighScores(); // Refresh the list to show it's empty
+        });
 
         saveScoreBtn.addEventListener('click', () => {
             const name = username.value.trim();
             if (!name) {
-                alert("Nama tidak boleh kosong!");
+                // Use a custom-styled message instead of alert
+                username.placeholder = "Nama tidak boleh kosong!";
+                username.classList.add('border-red-500', 'placeholder-red-500');
+                setTimeout(() => {
+                    username.placeholder = "Ketik nama di sini...";
+                    username.classList.remove('border-red-500', 'placeholder-red-500');
+                }, 2000);
                 return;
             }
 
@@ -333,8 +382,8 @@
 
             const highScores = JSON.parse(localStorage.getItem(HIGH_SCORES_KEY)) || [];
             highScores.push(newScore);
-            highScores.sort((a, b) => b.score - a.score); // Urutkan dari tertinggi
-            highScores.splice(MAX_HIGH_SCORES); // Ambil 5 teratas
+            highScores.sort((a, b) => b.score - a.score);
+            highScores.splice(MAX_HIGH_SCORES);
 
             localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(highScores));
             
