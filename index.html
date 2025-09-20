@@ -86,16 +86,18 @@
         
         <!-- Start Screen -->
         <div id="start-screen" class="card p-8 rounded-2xl text-center shadow-lg">
-            <h1 class="text-4xl font-bold mb-2">🚀 Game Shorof Kelas X SMA Putri MBS  🚀</h1>
-            <p class="text-gray-400 mb-6">Uji skill Shorof-mu dan jadilah yang terbaik!</p>
-            <button id="start-btn" class="btn-primary w-full font-bold py-3 px-6 rounded-lg text-xl mb-4">Mulai Game!</button>
+            <h1 class="text-4xl font-bold mb-2">🚀 Game Shorof Kelas X SMA MBS 🚀</h1>
+            <p class="text-gray-400 mb-6">Pilih kelompok soal untuk memulai!</p>
+            <div id="group-selection" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <!-- Tombol kelompok akan dibuat oleh JavaScript -->
+            </div>
             <button id="highscore-btn" class="btn-secondary w-full font-bold py-3 px-6 rounded-lg text-xl">Skor Tertinggi</button>
         </div>
 
         <!-- Game Screen -->
         <div id="game-screen" class="hide">
             <div id="hud" class="flex justify-between items-center mb-4">
-                <div id="progress-text" class="text-lg font-semibold">Pertanyaan 1 / 56</div>
+                <div id="progress-text" class="text-lg font-semibold">Pertanyaan 1 / 8</div>
                 <div id="score-container" class="text-lg font-semibold">
                     <span>Skor: </span><span id="score">0</span>
                 </div>
@@ -120,6 +122,7 @@
             <p class="mb-4">Masukkan namamu untuk menyimpan skor!</p>
             <input type="text" id="username" placeholder="Ketik nama di sini..." class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-center text-lg mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <button id="save-score-btn" class="btn-primary w-full font-bold py-3 px-6 rounded-lg text-xl">Simpan Skor</button>
+             <button id="back-to-menu-from-end-btn" class="btn-secondary w-full font-bold py-3 px-6 rounded-lg text-xl mt-4">Kembali ke Menu</button>
         </div>
 
         <!-- High Score Screen -->
@@ -141,10 +144,11 @@
         const endScreen = document.getElementById('end-screen');
         const highscoreScreen = document.getElementById('highscore-screen');
         
-        const startBtn = document.getElementById('start-btn');
+        const groupSelectionContainer = document.getElementById('group-selection');
         const highscoreBtn = document.getElementById('highscore-btn');
         const saveScoreBtn = document.getElementById('save-score-btn');
         const backToMenuBtn = document.getElementById('back-to-menu-btn');
+        const backToMenuFromEndBtn = document.getElementById('back-to-menu-from-end-btn');
         const resetScoreBtn = document.getElementById('reset-score-btn');
 
         const questionEl = document.getElementById('question');
@@ -240,14 +244,42 @@
         const MAX_HIGH_SCORES = 5;
 
         // --- Functions ---
-        function startGame() {
+        
+        function initializeMenu() {
+            // Membuat 7 tombol kelompok
+            for (let i = 1; i <= 7; i++) {
+                const button = document.createElement('button');
+                button.innerText = `Kelompok ${i}`;
+                button.classList.add('btn-primary', 'w-full', 'font-bold', 'py-3', 'px-4', 'rounded-lg', 'text-lg');
+                button.dataset.group = i;
+                button.addEventListener('click', () => startGame(i));
+                groupSelectionContainer.appendChild(button);
+            }
+             // Tambahkan tombol untuk semua soal
+            const allButton = document.createElement('button');
+            allButton.innerText = 'Semua';
+            allButton.classList.add('btn-primary', 'w-full', 'font-bold', 'py-3', 'px-4', 'rounded-lg', 'text-lg');
+            allButton.addEventListener('click', () => startGame('all'));
+            groupSelectionContainer.appendChild(allButton);
+        }
+
+        function startGame(groupIndex) {
             startScreen.classList.add('hide');
             gameScreen.classList.remove('hide');
             
             score = 0;
             currentQuestionIndex = 0;
             scoreText.innerText = score;
-            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            
+            if (groupIndex === 'all') {
+                shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            } else {
+                // Filter pertanyaan berdasarkan kelompok yang dipilih
+                const startIndex = (groupIndex - 1) * 8;
+                const endIndex = groupIndex * 8;
+                const groupQuestions = questions.slice(startIndex, endIndex);
+                shuffledQuestions = groupQuestions.sort(() => Math.random() - 0.5);
+            }
             
             showNextQuestion();
         }
@@ -324,13 +356,21 @@
             endScreen.classList.remove('hide');
             finalScoreText.innerText = score;
 
-            if (score >= 450) {
+            const maxScore = shuffledQuestions.length * 10;
+            if (score >= maxScore * 0.9) { // 90%
                 endTitle.innerText = "👑 MANTAP, MASTER! 👑";
-            } else if (score >= 280) {
+            } else if (score >= maxScore * 0.6) { // 60%
                 endTitle.innerText = "👍 KEREN JUGA! 👍";
             } else {
                 endTitle.innerText = "SEMANGAT, COBA LAGI! 🔥";
             }
+        }
+        
+        function showMainMenu() {
+            highscoreScreen.classList.add('hide');
+            endScreen.classList.add('hide');
+            gameScreen.classList.add('hide');
+            startScreen.classList.remove('hide');
         }
 
         function showHighScores() {
@@ -350,12 +390,9 @@
         }
 
         // --- Event Listeners ---
-        startBtn.addEventListener('click', startGame);
         highscoreBtn.addEventListener('click', showHighScores);
-        backToMenuBtn.addEventListener('click', () => {
-            highscoreScreen.classList.add('hide');
-            startScreen.classList.remove('hide');
-        });
+        backToMenuBtn.addEventListener('click', showMainMenu);
+        backToMenuFromEndBtn.addEventListener('click', showMainMenu);
         
         resetScoreBtn.addEventListener('click', () => {
             localStorage.removeItem(HIGH_SCORES_KEY);
@@ -365,7 +402,6 @@
         saveScoreBtn.addEventListener('click', () => {
             const name = username.value.trim();
             if (!name) {
-                // Use a custom-styled message instead of alert
                 username.placeholder = "Nama tidak boleh kosong!";
                 username.classList.add('border-red-500', 'placeholder-red-500');
                 setTimeout(() => {
@@ -389,6 +425,9 @@
             
             showHighScores();
         });
+        
+        // --- Initialize Game ---
+        initializeMenu();
     </script>
 
 </body>
