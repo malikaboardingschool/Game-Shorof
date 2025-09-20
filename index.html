@@ -1,0 +1,347 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Shorof Gen Z</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .card {
+            background-color: #1a202c;
+            border: 1px solid #4a5568;
+        }
+        .btn-answer {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-answer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .btn-primary {
+             background-color: #4f46e5;
+             transition: all 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: scale(1.05);
+        }
+        .btn-secondary {
+             background-color: #374151;
+             transition: all 0.2s ease-in-out;
+        }
+         .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        .correct {
+            background-color: #38a169 !important; /* Green */
+            border-color: #2f855a !important;
+        }
+        .incorrect {
+            background-color: #e53e3e !important; /* Red */
+            border-color: #c53030 !important;
+        }
+        .hide {
+            display: none;
+        }
+        #high-scores-list li {
+            background-color: #2d3748;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.125rem;
+        }
+        #high-scores-list li:nth-child(1) {
+            background-color: #c9b037;
+            color: #1a202c;
+            font-weight: bold;
+        }
+         #high-scores-list li:nth-child(2) {
+            background-color: #a8a29e;
+            color: #1a202c;
+        }
+         #high-scores-list li:nth-child(3) {
+            background-color: #a16f4a;
+            color: #f7fafc;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-2xl mx-auto">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="card p-8 rounded-2xl text-center shadow-lg">
+            <h1 class="text-4xl font-bold mb-2">🚀 Game Shorof Kelas X SMA Putri MBS  🚀</h1>
+            <p class="text-gray-400 mb-6">Uji skill Shorof-mu dan jadilah yang terbaik!</p>
+            <button id="start-btn" class="btn-primary w-full font-bold py-3 px-6 rounded-lg text-xl mb-4">Mulai Game!</button>
+            <button id="highscore-btn" class="btn-secondary w-full font-bold py-3 px-6 rounded-lg text-xl">Skor Tertinggi</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hide">
+            <div id="hud" class="flex justify-between items-center mb-4">
+                <div id="progress-text" class="text-lg font-semibold">Pertanyaan 1 / 10</div>
+                <div id="score-container" class="text-lg font-semibold">
+                    <span>Skor: </span><span id="score">0</span>
+                </div>
+            </div>
+            <div id="progress-bar-full" class="w-full bg-gray-700 rounded-full h-4 mb-6">
+                <div id="progress-bar" class="bg-indigo-600 h-4 rounded-full" style="width: 10%;"></div>
+            </div>
+            
+            <div class="card p-8 rounded-2xl shadow-lg">
+                <h2 id="question" class="text-2xl md:text-3xl font-bold mb-8 text-center">Ini adalah pertanyaan...</h2>
+                <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Jawaban akan di-generate oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="card p-8 rounded-2xl text-center shadow-lg hide">
+            <h2 id="end-title" class="text-4xl font-bold mb-4">Game Selesai!</h2>
+            <p class="text-2xl mb-2">Skor Akhir Kamu:</p>
+            <p id="final-score" class="text-6xl font-bold text-indigo-400 mb-6">0</p>
+            <p class="mb-4">Masukkan namamu untuk menyimpan skor!</p>
+            <input type="text" id="username" placeholder="Ketik nama di sini..." class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-center text-lg mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button id="save-score-btn" class="btn-primary w-full font-bold py-3 px-6 rounded-lg text-xl">Simpan Skor</button>
+        </div>
+
+        <!-- High Score Screen -->
+        <div id="highscore-screen" class="card p-8 rounded-2xl text-center shadow-lg hide">
+            <h2 class="text-4xl font-bold mb-6">🏆 Papan Skor 🏆</h2>
+            <ul id="high-scores-list" class="text-left mb-6">
+                <!-- Skor akan ditampilkan di sini -->
+            </ul>
+            <button id="back-to-menu-btn" class="btn-secondary w-full font-bold py-3 px-6 rounded-lg text-xl">Kembali ke Menu</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const highscoreScreen = document.getElementById('highscore-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const highscoreBtn = document.getElementById('highscore-btn');
+        const saveScoreBtn = document.getElementById('save-score-btn');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        const questionEl = document.getElementById('question');
+        const answersContainer = document.getElementById('answers-container');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreText = document.getElementById('score');
+        
+        const finalScoreText = document.getElementById('final-score');
+        const endTitle = document.getElementById('end-title');
+        const username = document.getElementById('username');
+        const highScoresList = document.getElementById('high-scores-list');
+
+        // --- Questions ---
+        // 10 Kelompok pertanyaan
+        const questions = [
+            { // Kelompok 1: Isim Fa'il (Konteks Game)
+                question: "Seseorang yang pro main game dan jadi 'pemain' handal disebut... (dari kata لعب)",
+                answers: [ { text: "لَاعِبٌ (laa'ibun)", correct: true, type: "Isim Fa'il" }, { text: "مَلْعُوْبٌ (mal'uubun)", correct: false }, { text: "مَلْعَبٌ (mal'abun)", correct: false }, { text: "مِلْعَبٌ (mil'abun)", correct: false } ]
+            },
+            { // Kelompok 2: Isim Maf'ul (Konteks Medsos)
+                question: "Caption IG yang 'ditulis' dengan aesthetic, statusnya adalah... (dari kata كتب)",
+                answers: [ { text: "كَاتِبٌ (kaatibun)", correct: false }, { text: "مَكْتُوْبٌ (maktuubun)", correct: true, type: "Isim Maf'ul" }, { text: "مَكْتَبٌ (maktabun)", correct: false }, { text: "مِكْتَابٌ (miktabun)", correct: false } ]
+            },
+            { // Kelompok 3: Isim Makan (Konteks Nongkrong)
+                question: "Cafe atau 'tempat makan' favorit buat nongki disebut... (dari kata طعم)",
+                answers: [ { text: "مَطْعُوْمٌ (math'uumun)", correct: false }, { text: "طَاعِمٌ (thaa'imun)", correct: false }, { text: "مَطْعَمٌ (math'amun)", correct: true, type: "Isim Makan" }, { text: "مِطْعَمٌ (mith'amun)", correct: false } ]
+            },
+            { // Kelompok 4: Isim Alat (Konteks Teknologi)
+                question: "Password HP itu ibarat 'kunci' digital. Apa bahasa Arab untuk kunci? (dari kata فتح)",
+                answers: [ { text: "مِفْتَاحٌ (miftaahun)", correct: true, type: "Isim Alat" }, { text: "فَاتِحٌ (faatihun)", correct: false }, { text: "مَفْتُوْحٌ (maftuuhun)", correct: false }, { text: "مَفْتَحٌ (maftahun)", correct: false } ]
+            },
+            { // Kelompok 5: Isim Zaman (Konteks Alam)
+                question: "Istilah untuk menunjukkan 'waktu terbit' fajar adalah...",
+                answers: [ { text: "مَطْلُوْعٌ (mathluu'un)", correct: false }, { text: "طَالِعٌ (thaali'un)", correct: false }, { text: "مِطْلَعٌ (mithla'un)", correct: false }, { text: "مَطْلَعٌ (mathla'un)", correct: true, type: "Isim Zaman" } ]
+            },
+            { // Kelompok 6: Isim Fa'il (Konteks Sosial)
+                question: "Netizen yang suka jadi 'hakim' dadakan di kolom komen disebut... (dari kata حكم)",
+                answers: [ { text: "حَاكِمٌ (haakimun)", correct: true, type: "Isim Fa'il" }, { text: "مَحْكُوْمٌ (mahkuumun)", correct: false }, { text: "مَحْكَمَةٌ (mahlamatun)", correct: false }, { text: "حِكْمَةٌ (hikmatun)", correct: false } ]
+            },
+             { // Kelompok 7: Isim Maf'ul (Konteks Kuliner)
+                question: "Boba yang 'diminum' itu statusnya adalah...",
+                answers: [ { text: "شَارِبٌ (syaaribun)", correct: false }, { text: "مَشْرَبٌ (masyrabun)", correct: false }, { text: "مَشْرُوْبٌ (masyruubun)", correct: true, type: "Isim Maf'ul" }, { text: "شُرْبٌ (syurbun)", correct: false } ]
+            },
+            { // Kelompok 8: Isim Alat (Konteks Kebersihan)
+                question: "Untuk membersihkan kamar aesthetic, kita butuh 'sapu'. Apa bahasa Arabnya?",
+                answers: [ { text: "كَاسِحٌ (kaasihun)", correct: false }, { text: "مِكْنَسَةٌ (miknasatun)", correct: true, type: "Isim Alat" }, { text: "مَكْسُوْحٌ (maksuuhun)", correct: false }, { text: "كَنِيْسٌ (kaniisun)", correct: false } ]
+            },
+            { // Kelompok 9: Isim Makan (Analisis Konteks)
+                question: "Kata 'مَجْلِسٌ' bisa berarti 'tempat duduk'. Jika konteksnya adalah ruangan, ia termasuk?",
+                answers: [ { text: "Isim Zaman", correct: false }, { text: "Isim Fa'il", correct: false }, { text: "Isim Makan", correct: true, type: "Isim Makan" }, { text: "Isim Maf'ul", correct: false } ]
+            },
+             { // Kelompok 10: Definisi Dasar
+                question: "Ilmu Shorof adalah ilmu yang mempelajari tentang...",
+                answers: [ { text: "Tata Kalimat", correct: false }, { text: "Perubahan Bentuk Kata", correct: true, type: "Definisi" }, { text: "Hukum Bacaan", correct: false }, { text: "Sejarah Bahasa", correct: false } ]
+            }
+        ];
+
+        // --- Game State ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+        const HIGH_SCORES_KEY = 'shorofHighScores';
+        const MAX_HIGH_SCORES = 5;
+
+        // --- Functions ---
+        function startGame() {
+            startScreen.classList.add('hide');
+            gameScreen.classList.remove('hide');
+            
+            score = 0;
+            currentQuestionIndex = 0;
+            scoreText.innerText = score;
+            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            
+            showNextQuestion();
+        }
+
+        function showNextQuestion() {
+            resetState();
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionEl.innerText = currentQuestion.question;
+            
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn-answer', 'w-full', 'p-4', 'rounded-lg', 'text-lg', 'bg-gray-800', 'border-2', 'border-gray-700', 'hover:bg-gray-700', 'hover:border-indigo-500');
+                if (answer.correct) {
+                    button.dataset.correct = true;
+                    button.dataset.type = answer.type;
+                }
+                button.addEventListener('click', selectAnswer);
+                answersContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            while (answersContainer.firstChild) {
+                answersContainer.removeChild(answersContainer.firstChild);
+            }
+        }
+        
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            if (isCorrect) {
+                score += 10;
+                scoreText.innerText = score;
+                const type = selectedBtn.dataset.type;
+                selectedBtn.innerText = `Benar! Ini ${type}`;
+            }
+
+            Array.from(answersContainer.children).forEach(button => {
+                setStatusClass(button, button.dataset.correct === 'true');
+                button.disabled = true;
+            });
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showNextQuestion();
+            }, 1500);
+        }
+
+        function setStatusClass(element, correct) {
+            if (correct) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+            }
+        }
+
+        function updateProgress() {
+            progressText.innerText = `Pertanyaan ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+            const progressPercentage = ((currentQuestionIndex + 1) / shuffledQuestions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+        
+        function endGame() {
+            gameScreen.classList.add('hide');
+            endScreen.classList.remove('hide');
+            finalScoreText.innerText = score;
+
+            if (score >= 80) {
+                endTitle.innerText = "👑 MANTAP, MASTER! 👑";
+            } else if (score >= 50) {
+                endTitle.innerText = "👍 KEREN JUGA! 👍";
+            } else {
+                endTitle.innerText = "SEMANGAT, COBA LAGI! 🔥";
+            }
+        }
+
+        function showHighScores() {
+            startScreen.classList.add('hide');
+            endScreen.classList.add('hide');
+            highscoreScreen.classList.remove('hide');
+
+            const highScores = JSON.parse(localStorage.getItem(HIGH_SCORES_KEY)) || [];
+            
+            highScoresList.innerHTML = highScores
+                .map(scoreItem => `<li><span>${scoreItem.name}</span><span>${scoreItem.score}</span></li>`)
+                .join('');
+            
+            if (highScores.length === 0) {
+                highScoresList.innerHTML = '<li>Belum ada skor tersimpan...</li>';
+            }
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', startGame);
+        highscoreBtn.addEventListener('click', showHighScores);
+        backToMenuBtn.addEventListener('click', () => {
+            highscoreScreen.classList.add('hide');
+            startScreen.classList.remove('hide');
+        });
+
+        saveScoreBtn.addEventListener('click', () => {
+            const name = username.value.trim();
+            if (!name) {
+                alert("Nama tidak boleh kosong!");
+                return;
+            }
+
+            const newScore = {
+                score: score,
+                name: name
+            };
+
+            const highScores = JSON.parse(localStorage.getItem(HIGH_SCORES_KEY)) || [];
+            highScores.push(newScore);
+            highScores.sort((a, b) => b.score - a.score); // Urutkan dari tertinggi
+            highScores.splice(MAX_HIGH_SCORES); // Ambil 5 teratas
+
+            localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(highScores));
+            
+            showHighScores();
+        });
+    </script>
+
+</body>
+</html>
+
